@@ -1,0 +1,126 @@
+{
+ "train": 9972,
+ "test": 3051,
+ "right": 2940,
+ "always_guess_biggest_team": 862,
+ "teams": [
+  "Cards",
+  "Payments",
+  "Cash",
+  "Transfers",
+  "Account",
+  "Currency"
+ ],
+ "matrix": [
+  [
+   811,
+   7,
+   2,
+   3,
+   9,
+   2
+  ],
+  [
+   8,
+   421,
+   2,
+   4,
+   4,
+   0
+  ],
+  [
+   5,
+   7,
+   304,
+   2,
+   0,
+   0
+  ],
+  [
+   6,
+   17,
+   6,
+   818,
+   6,
+   9
+  ],
+  [
+   5,
+   0,
+   0,
+   1,
+   392,
+   0
+  ],
+  [
+   0,
+   2,
+   1,
+   2,
+   1,
+   194
+  ]
+ ],
+ "levels": [
+  {
+   "sure": 50,
+   "right": 2920,
+   "wrong": 87,
+   "to_a_person": 44
+  },
+  {
+   "sure": 55,
+   "right": 2908,
+   "wrong": 66,
+   "to_a_person": 77
+  },
+  {
+   "sure": 60,
+   "right": 2887,
+   "wrong": 56,
+   "to_a_person": 108
+  },
+  {
+   "sure": 65,
+   "right": 2870,
+   "wrong": 50,
+   "to_a_person": 131
+  },
+  {
+   "sure": 70,
+   "right": 2849,
+   "wrong": 41,
+   "to_a_person": 161
+  },
+  {
+   "sure": 75,
+   "right": 2823,
+   "wrong": 30,
+   "to_a_person": 198
+  },
+  {
+   "sure": 80,
+   "right": 2784,
+   "wrong": 24,
+   "to_a_person": 243
+  },
+  {
+   "sure": 85,
+   "right": 2719,
+   "wrong": 20,
+   "to_a_person": 312
+  },
+  {
+   "sure": 90,
+   "right": 2643,
+   "wrong": 12,
+   "to_a_person": 396
+  },
+  {
+   "sure": 95,
+   "right": 2458,
+   "wrong": 7,
+   "to_a_person": 586
+  }
+ ]
+}

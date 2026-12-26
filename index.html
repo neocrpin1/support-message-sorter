@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support message sorter</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #15112b; color: #cfcae6; font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 20px 72px; }
+  h1 { color: #fff; font-size: 34px; line-height: 1.15; margin: 0 0 10px; }
+  label { display: block; margin: 30px 0 8px; color: #fff; }
+  textarea { width: 100%; min-height: 96px; padding: 14px; font: inherit; color: #fff; background: #201a3f; border: 1px solid #5f568c; border-radius: 8px; resize: vertical; }
+  textarea:focus-visible, button:focus-visible { outline: 2px solid #b9b0ff; outline-offset: 2px; }
+  .try { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { font: inherit; font-size: 15px; text-align: left; color: #cfcae6; background: none; border: 1px solid #3a3265; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #b9b0ff; color: #fff; }
+  #answer { margin-top: 34px; min-height: 270px; }
+  #team { color: #fff; font-size: 24px; font-weight: 600; margin: 0; }
+  #why { margin: 4px 0 18px; overflow-wrap: anywhere; }
+  .row { display: grid; grid-template-columns: 92px 1fr 48px; gap: 12px; align-items: center; margin: 7px 0; }
+  .bar { height: 10px; background: #201a3f; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #5f568c; border-radius: 3px; transition: width .2s; }
+  .best .bar i { background: #8f84ff; } .best { color: #fff; }
+  .row b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+<main>
+  <h1>Support message sorter</h1>
+  Write a message a customer might send to a bank. The model picks the team, and passes it to a person when it is less than 80% sure.
+  <label for="text">Customer message</label>
+  <textarea id="text" maxlength="600"></textarea>
+  <div class="try" id="try"></div>
+  <section id="answer" aria-live="polite"><p id="team"></p><p id="why"></p><div id="rows"></div></section>
+</main>
+<script src="sorter.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const examples = ["My new card still hasn't arrived", "The cash machine gave me less money than I asked for", "I sent money to my friend and it isn't there yet", "Why is it still pending?"];
+  const line = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  let model;
+  function show() {
+    const text = $("text").value.trim();
+    $("rows").replaceChildren();
+    $("why").textContent = "";
+    if (!text) return void ($("team").textContent = "Waiting for a message");
+    const a = sortMessage(model, text);
+    $("team").textContent = a.askAPerson ? "A person should look at this" : `Goes to ${a.team}`;
+    $("why").textContent = a.because.length ? `${a.askAPerson ? `Best guess: ${a.team}. ` : ""}Words that decided it: ${a.because.join(", ")}` : "It doesn't know any of these words.";
+    if (!a.because.length) return;
+    model.teams.forEach((team, i) => {
+      const row = line("div", ""), bar = line("div", ""), fill = line("i", "");
+      row.className = team === a.team ? "row best" : "row"; bar.className = "bar";
+      fill.style.width = `${a.chances[i] * 100}%`; bar.append(fill);
+      row.append(line("span", team), bar, line("b", `${Math.round(a.chances[i] * 100)}%`));
+      $("rows").append(row);
+    });
+  }
+  examples.forEach((text) => {
+    const b = line("button", text); b.type = "button";
+    b.onclick = () => { $("text").value = text; if (model) show(); };
+    $("try").append(b);
+  });
+  $("text").value = examples[0];
+  $("text").oninput = () => model && show();
+  fetch("model.json")
+    .then((r) => { if (!r.ok) throw r.status; return r.json(); })
+    .then((m) => { model = m; show(); })
+    .catch(() => { $("team").textContent = "The model didn't load"; $("why").textContent = "Start the page with: python -m http.server 8000 --bind 127.0.0.1, then open http://127.0.0.1:8000"; });
+</script>
+</html>
